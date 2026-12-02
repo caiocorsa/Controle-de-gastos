@@ -452,6 +452,7 @@ h1.h-month{font-weight:700;letter-spacing:-.02em;font-size:clamp(28px,6vw,42px)}
   tr.lr td.v{grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:15px}
   tr.lr td:last-child{grid-column:3;grid-row:1/span 2;justify-self:center;align-self:center}
 }
+.hsc{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;align-items:baseline;font-size:13px;color:var(--muted)}.hsc b{display:inline;font-size:15px}#hstot.pos{color:var(--in)}#hstot.neg{color:var(--out)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Figtree:wght@400..600&display=swap">
 </head>
@@ -475,7 +476,7 @@ h1.h-month{font-weight:700;letter-spacing:-.02em;font-size:clamp(28px,6vw,42px)}
               <button class="h-arrow" id="hnext" type="button" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
           </div>
-          <div class="h-stats"><div class="h-st"><span class="h-sub" id="hmlab">Gasto no mês</span><b id="hmtot"></b></div><div class="h-st r"><span class="h-sub">Saldo do mês</span><b id="hsaldo"></b></div></div>
+          <div class="h-stats"><div class="h-st"><span class="h-sub" id="hmlab">Gasto no mês</span><b id="hmtot"></b></div><div class="h-st r"><span class="h-sub">Saldo do mês</span><b id="hsaldo"></b><div class="hsc"><span>Saldo total</span><b id="hstot"></b></div></div></div>
         </div>
         <div class="h-ct">Gasto por dia (R$)</div>
         <div class="h-scroll" id="hscroll"><div class="h-cw" id="hcw"></div></div>
@@ -1238,11 +1239,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){hClose();mClose();sClose();p
 addEventListener('scroll',()=>{if(hHideFn)hHideFn()},{passive:true});
 document.addEventListener('pointerdown',e=>{if(hHideFn&&e.pointerType==='touch'&&!e.target.closest('#hsvg'))hHideFn()});
 
+function saldoCalc(fn){let s=0;items.forEach(i=>{if(!fn(i.data.slice(0,7)))return;const t=kind(i.tipo);if(t==='in'||t==='res')s+=i.valor;else if(t!=='rend')s-=i.valor});return Math.round(s*100)/100}
+function saldoPaint(){const k=H.key,m=saldoCalc(d=>d===k),t=saldoCalc(d=>d<=k);let e=$('hsaldo');e.textContent=brl(m);e.className=m>0?'pos':m<0?'neg':'';e=$('hstot');e.textContent=brl(t);e.className=t>0?'pos':t<0?'neg':''}
 function renderHome(){
   hBuild();
   $('hmes').innerHTML=H.nome+' <span>'+H.y+'</span>';
   $('hmtot').textContent=brl(H.total);
-  {const k=H.key;let sd=0;items.filter(i=>i.data.startsWith(k)).forEach(i=>{const t=kind(i.tipo);if(t==='in'||t==='res')sd+=i.valor;else if(t!=='rend')sd-=i.valor});sd=Math.round(sd*100)/100;const e=$('hsaldo');e.textContent=brl(sd);e.className=sd>0?'pos':sd<0?'neg':''}
+  saldoPaint();
   $('hmlab').textContent=H.today?'Gasto até hoje':'Gasto no mês';
   $('hprev').disabled=H.idx<=0;$('hnext').disabled=H.idx>=H.last;
   hDraw();hCards();
@@ -1279,7 +1282,7 @@ store={
   del:async id=>{const a=load().filter(x=>x.id!==id);save(a);setItems(a)}
 };
 setItems(load());
-const VERSAO='2026-11-21.1';
+const VERSAO='2026-12-02.1';
 document.documentElement.setAttribute('data-versao',VERSAO);
 $('bkinfo').innerHTML='Os dados são salvos no aparelho.<br>Versão: '+VERSAO;
 
